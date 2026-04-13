@@ -12,7 +12,8 @@ const spawnBodySchema = z.object({
     modelReasoningEffort: z.string().optional(),
     yolo: z.boolean().optional(),
     sessionType: z.enum(['simple', 'worktree']).optional(),
-    worktreeName: z.string().optional()
+    worktreeName: z.string().optional(),
+    boot: z.string().min(1).optional()
 })
 
 const pathsExistsSchema = z.object({
@@ -63,6 +64,20 @@ export function createMachinesRoutes(getSyncEngine: () => SyncEngine | null): Ho
             undefined,
             parsed.data.effort
         )
+
+        if (result.type === 'success' && parsed.data.boot) {
+            const bootMessage = parsed.data.boot
+            engine.waitForSessionActive(result.sessionId).then((active) => {
+                if (active) {
+                    engine.sendMessage(result.sessionId, { text: bootMessage, sentFrom: 'webapp' }).catch((err) => {
+                        console.error('Auto-spawn boot message failed:', err)
+                    })
+                } else {
+                    console.error('Auto-spawn: session did not become active, skipping boot message')
+                }
+            })
+        }
+
         return c.json(result)
     })
 

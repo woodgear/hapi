@@ -22,15 +22,12 @@ export function useAutoSpawn(api: ApiClient | null) {
 
         attemptedRef.current = true
 
-        api.spawnSession(SPAWN_PARAMS.machine, SPAWN_PARAMS.dir).then(async (result) => {
+        api.spawnSession({
+            machineId: SPAWN_PARAMS.machine,
+            directory: SPAWN_PARAMS.dir,
+            boot: SPAWN_PARAMS.boot ?? undefined
+        }).then((result) => {
             if (result.type === 'success') {
-                if (SPAWN_PARAMS.boot) {
-                    try {
-                        await api.sendMessage(result.sessionId, SPAWN_PARAMS.boot)
-                    } catch (err) {
-                        console.error('Auto-spawn boot message failed:', err)
-                    }
-                }
                 navigate({
                     to: '/sessions/$sessionId',
                     params: { sessionId: result.sessionId },

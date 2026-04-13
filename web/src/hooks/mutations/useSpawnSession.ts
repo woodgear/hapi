@@ -27,17 +27,17 @@ export function useSpawnSession(api: ApiClient | null): {
             if (!api) {
                 throw new Error('API unavailable')
             }
-            return await api.spawnSession(
-                input.machineId,
-                input.directory,
-                input.agent,
-                input.model,
-                input.modelReasoningEffort,
-                input.yolo,
-                input.sessionType,
-                input.worktreeName,
-                input.effort
-            )
+            return await api.spawnSession({
+                machineId: input.machineId,
+                directory: input.directory,
+                agent: input.agent,
+                model: input.model,
+                modelReasoningEffort: input.modelReasoningEffort,
+                yolo: input.yolo,
+                sessionType: input.sessionType,
+                worktreeName: input.worktreeName,
+                effort: input.effort
+            })
         },
         onSuccess: () => {
             void queryClient.invalidateQueries({ queryKey: queryKeys.sessions })
