@@ -7,6 +7,7 @@ import { MessageAttachments } from '@/components/AssistantChat/messages/MessageA
 import { CliOutputBlock } from '@/components/CliOutputBlock'
 import { CopyIcon, CheckIcon } from '@/components/icons'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
+import { MessageTimestamp } from '@/components/AssistantChat/messages/MessageTimestamp'
 
 export function HappyUserMessage() {
     const ctx = useHappyChatContext()
@@ -52,6 +53,9 @@ export function HappyUserMessage() {
             <MessagePrimitive.Root className="px-1 min-w-0 max-w-full overflow-x-hidden">
                 <div className="ml-auto w-full max-w-[92%]">
                     <CliOutputBlock text={cliText} />
+                    <div className="mt-1 flex justify-end">
+                        <MessageTimestamp className="text-[10px] leading-none text-[var(--app-hint)]" />
+                    </div>
                 </div>
             </MessagePrimitive.Root>
         )
@@ -62,28 +66,25 @@ export function HappyUserMessage() {
 
     return (
         <MessagePrimitive.Root className={`${userBubbleClass} group/msg`}>
-            <div className="flex items-end gap-2">
-                <div className="flex-1 min-w-0">
-                    {hasText && <LazyRainbowText text={text} />}
-                    {hasAttachments && <MessageAttachments attachments={attachments} />}
-                </div>
-                {(hasText || status) && (
-                    <div className="shrink-0 self-end pb-0.5 flex items-center gap-1">
-                        {hasText && (
-                            <button
-                                type="button"
-                                title="Copy"
-                                className="opacity-60 sm:opacity-0 sm:group-hover/msg:opacity-100 transition-[opacity,background-color] p-0.5 rounded hover:bg-[var(--app-subtle-bg)]"
-                                onClick={() => copy(text)}
-                            >
-                                {copied
-                                    ? <CheckIcon className="h-3.5 w-3.5 text-green-500" />
-                                    : <CopyIcon className="h-3.5 w-3.5 text-[var(--app-hint)]" />}
-                            </button>
-                        )}
-                        {status && <MessageStatusIndicator status={status} onRetry={onRetry} />}
-                    </div>
+            <div className="min-w-0">
+                {hasText && <LazyRainbowText text={text} />}
+                {hasAttachments && <MessageAttachments attachments={attachments} />}
+            </div>
+            <div className="mt-1 flex items-center justify-end gap-1.5">
+                <MessageTimestamp className="text-[10px] leading-none text-[var(--app-hint)]" />
+                {hasText && (
+                    <button
+                        type="button"
+                        title="Copy"
+                        className="opacity-60 sm:opacity-0 sm:group-hover/msg:opacity-100 transition-[opacity,background-color] p-0.5 rounded hover:bg-[var(--app-subtle-bg)]"
+                        onClick={() => copy(text)}
+                    >
+                        {copied
+                            ? <CheckIcon className="h-3.5 w-3.5 text-green-500" />
+                            : <CopyIcon className="h-3.5 w-3.5 text-[var(--app-hint)]" />}
+                    </button>
                 )}
+                {status && <MessageStatusIndicator status={status} onRetry={onRetry} />}
             </div>
         </MessagePrimitive.Root>
     )

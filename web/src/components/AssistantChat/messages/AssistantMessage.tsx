@@ -7,6 +7,7 @@ import { CopyIcon, CheckIcon } from '@/components/icons'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import type { HappyChatMessageMetadata } from '@/lib/assistant-runtime'
 import { getAssistantCopyText } from '@/components/AssistantChat/messages/assistantCopyText'
+import { MessageTimestamp } from '@/components/AssistantChat/messages/MessageTimestamp'
 
 const TOOL_COMPONENTS = {
     Fallback: HappyToolMessage
@@ -47,6 +48,9 @@ export function HappyAssistantMessage() {
         return (
             <MessagePrimitive.Root className="px-1 min-w-0 max-w-full overflow-x-hidden">
                 <CliOutputBlock text={cliText} />
+                <div className="mt-1 flex justify-start">
+                    <MessageTimestamp className="text-[10px] leading-none text-[var(--app-hint)]" />
+                </div>
             </MessagePrimitive.Root>
         )
     }
@@ -56,20 +60,21 @@ export function HappyAssistantMessage() {
             <div className="min-w-0">
                 <MessagePrimitive.Content components={MESSAGE_PART_COMPONENTS} />
             </div>
-            {copyText && (
-                <div className="flex justify-end mt-1 opacity-60 sm:opacity-0 sm:group-hover/msg:opacity-100 transition-opacity">
+            <div className="mt-1 flex items-center justify-between gap-2">
+                <MessageTimestamp className="text-[10px] leading-none text-[var(--app-hint)]" />
+                {copyText && (
                     <button
                         type="button"
                         title="Copy"
-                        className="p-0.5 rounded hover:bg-[var(--app-subtle-bg)] transition-colors"
+                        className="opacity-60 sm:opacity-0 sm:group-hover/msg:opacity-100 transition-[opacity,background-color] p-0.5 rounded hover:bg-[var(--app-subtle-bg)]"
                         onClick={() => copy(copyText)}
                     >
                         {copied
                             ? <CheckIcon className="h-3.5 w-3.5 text-green-500" />
                             : <CopyIcon className="h-3.5 w-3.5 text-[var(--app-hint)]" />}
                     </button>
-                </div>
-            )}
+                )}
+            </div>
         </MessagePrimitive.Root>
     )
 }
