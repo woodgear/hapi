@@ -81,6 +81,8 @@ class CursorRemoteLauncher extends RemoteLauncherBase {
             session.sendSessionEvent({ type: 'ready' });
         };
 
+        session.sendSessionEvent({ type: 'input-ready' });
+
         let cursorSessionId: string | null = session.sessionId;
 
         while (!this.shouldExit) {

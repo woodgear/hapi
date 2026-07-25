@@ -146,6 +146,8 @@ export async function runAgentSession(opts: {
 
     registerKillSessionHandler(session.rpcHandlerManager, handleKillSession);
 
+    session.sendSessionEvent({ type: 'input-ready' });
+
     try {
         while (!shouldExit) {
             waitAbortController = new AbortController();

@@ -113,6 +113,8 @@ class GeminiRemoteLauncher extends RemoteLauncherBase {
             session.sendSessionEvent({ type: 'ready' });
         };
 
+        session.sendSessionEvent({ type: 'input-ready' });
+
         while (!this.shouldExit) {
             const batch = await session.queue.waitForMessagesAndGetAsString(this.abortController.signal);
             if (!batch) {

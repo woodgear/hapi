@@ -45,6 +45,28 @@ describe('extractMessageEventType', () => {
         expect(extractMessageEventType(event)).toBe('ready')
     })
 
+    it('recognizes the input-ready handshake event', () => {
+        const event: SyncEvent = {
+            type: 'message-received',
+            sessionId: 'session-1',
+            message: {
+                id: 'message-input-ready',
+                seq: 3,
+                localId: null,
+                createdAt: 0,
+                content: {
+                    role: 'agent',
+                    content: {
+                        type: 'event',
+                        data: { type: 'input-ready' }
+                    }
+                }
+            }
+        }
+
+        expect(extractMessageEventType(event)).toBe('input-ready')
+    })
+
     it('returns null when the envelope is missing', () => {
         const event: SyncEvent = {
             type: 'message-received',

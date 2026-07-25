@@ -66,16 +66,14 @@ export function createMachinesRoutes(getSyncEngine: () => SyncEngine | null): Ho
         )
 
         if (result.type === 'success' && parsed.data.boot) {
-            const bootMessage = parsed.data.boot
-            engine.waitForSessionActive(result.sessionId).then((active) => {
-                if (active) {
-                    engine.sendMessage(result.sessionId, { text: bootMessage, sentFrom: 'webapp' }).catch((err) => {
-                        console.error('Auto-spawn boot message failed:', err)
-                    })
-                } else {
-                    console.error('Auto-spawn: session did not become active, skipping boot message')
-                }
-            })
+            const inputReady = await engine.waitForSessionInputReady(result.sessionId)
+            if (!inputReady) {
+                return c.json({
+                    type: 'error' as const,
+                    message: `Session ${result.sessionId} input channel did not become ready`
+                })
+            }
+            await engine.sendMessage(result.sessionId, { text: parsed.data.boot, sentFrom: 'webapp' })
         }
 
         return c.json(result)

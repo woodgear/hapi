@@ -7,6 +7,7 @@
  * - No E2E encryption; data is stored as JSON in SQLite
  */
 
+import { extractSessionEventType } from '@hapi/protocol'
 import type { CodexCollaborationMode, DecryptedMessage, PermissionMode, Session, SyncEvent } from '@hapi/protocol/types'
 import type { Server } from 'socket.io'
 import type { Store } from '../store'
@@ -447,6 +448,24 @@ export class SyncEngine {
             const session = this.getSession(sessionId)
             if (session?.active) {
                 return true
+            }
+            await new Promise((resolve) => setTimeout(resolve, 250))
+        }
+        return false
+    }
+
+    async waitForSessionInputReady(sessionId: string, timeoutMs: number = 30_000): Promise<boolean> {
+        const start = Date.now()
+        let afterSeq = 0
+        while (Date.now() - start < timeoutMs) {
+            const messages = this.getMessagesAfter(sessionId, { afterSeq, limit: 100 })
+            for (const message of messages) {
+                if (typeof message.seq === 'number') {
+                    afterSeq = Math.max(afterSeq, message.seq)
+                }
+                if (extractSessionEventType(message.content) === 'input-ready') {
+                    return true
+                }
             }
             await new Promise((resolve) => setTimeout(resolve, 250))
         }

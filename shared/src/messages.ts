@@ -34,6 +34,15 @@ export function unwrapRoleWrappedRecordEnvelope(value: unknown): RoleWrappedReco
     return null
 }
 
+export function extractSessionEventType(value: unknown): string | null {
+    const wrapped = unwrapRoleWrappedRecordEnvelope(value)
+    const envelope = wrapped?.content ?? value
+    if (!isObject(envelope) || envelope.type !== 'event') return null
+
+    const data = isObject(envelope.data) ? envelope.data : null
+    return typeof data?.type === 'string' ? data.type : null
+}
+
 export function isClaudeChatVisibleSystemSubtype(subtype: unknown): subtype is string {
     return typeof subtype === 'string' && VISIBLE_CLAUDE_SYSTEM_SUBTYPES.has(subtype)
 }

@@ -455,6 +455,8 @@ export class ApiSessionClient extends EventEmitter {
         mode: SessionPermissionMode
     } | {
         type: 'ready'
+    } | {
+        type: 'input-ready'
     }, id?: string): void {
         const content = {
             role: 'agent',

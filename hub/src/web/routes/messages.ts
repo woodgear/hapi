@@ -13,7 +13,8 @@ const querySchema = z.object({
 const sendMessageBodySchema = z.object({
     text: z.string(),
     localId: z.string().min(1).optional(),
-    attachments: z.array(AttachmentMetadataSchema).optional()
+    attachments: z.array(AttachmentMetadataSchema).optional(),
+    waitForInputReady: z.boolean().optional()
 })
 
 export function createMessagesRoutes(getSyncEngine: () => SyncEngine | null): Hono<WebAppEnv> {
@@ -43,21 +44,27 @@ export function createMessagesRoutes(getSyncEngine: () => SyncEngine | null): Ho
             return engine
         }
 
-        const sessionResult = requireSessionFromParam(c, engine, { requireActive: true })
-        if (sessionResult instanceof Response) {
-            return sessionResult
-        }
-        const sessionId = sessionResult.sessionId
-
         const body = await c.req.json().catch(() => null)
         const parsed = sendMessageBodySchema.safeParse(body)
         if (!parsed.success) {
             return c.json({ error: 'Invalid body' }, 400)
         }
 
+        const sessionResult = requireSessionFromParam(c, engine, {
+            requireActive: parsed.data.waitForInputReady !== true
+        })
+        if (sessionResult instanceof Response) {
+            return sessionResult
+        }
+        const sessionId = sessionResult.sessionId
+
         // Require text or attachments
         if (!parsed.data.text && (!parsed.data.attachments || parsed.data.attachments.length === 0)) {
             return c.json({ error: 'Message requires text or attachments' }, 400)
+        }
+
+        if (parsed.data.waitForInputReady && !await engine.waitForSessionInputReady(sessionId)) {
+            return c.json({ error: 'Session input channel did not become ready' }, 504)
         }
 
         await engine.sendMessage(sessionId, {

@@ -266,6 +266,8 @@ class ClaudeRemoteLauncher extends RemoteLauncherBase {
             }
         }
 
+        session.client.sendSessionEvent({ type: 'input-ready' });
+
         try {
             let pending: {
                 message: string;

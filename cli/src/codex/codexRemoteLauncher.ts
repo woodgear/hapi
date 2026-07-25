@@ -572,6 +572,8 @@ class CodexRemoteLauncher extends RemoteLauncherBase {
         let hasThread = false;
         let pending: QueuedMessage | null = null;
 
+        session.sendSessionEvent({ type: 'input-ready' });
+
         clearReadyAfterTurnTimer = () => {
             if (!readyAfterTurnTimer) {
                 return;
